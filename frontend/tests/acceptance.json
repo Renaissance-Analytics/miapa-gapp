@@ -732,6 +732,16 @@
           "tests": [
             "agent-surface.test.mjs#published Human+ host awaits the owned server receipt and rejects stale foreign or disposed controls"
           ]
+        },
+        {
+          "id": "A01-SHARED-SURFACE.hostile-markup",
+          "kind": "negative",
+          "given": "Agent text carrying a script, an event handler, a javascript link, a noscript wrapper or an SVG animation, beside ordinary formatting",
+          "when": "Render it with the chat allowlist and with the kit defaults where no browser parser exists",
+          "then": "No script, handler, javascript link, noscript or animation becomes active; the chat allowlist also admits no image or SVG; with the kit defaults the bold text and an ordinary link still render.",
+          "tests": [
+            "agent-surface.test.mjs#hostile markup in agent text never becomes active, with the chat allowlist or the kit defaults"
+          ]
         }
       ]
     },

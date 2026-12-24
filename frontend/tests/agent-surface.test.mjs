@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ContentRenderer, renderMarkdown } from '@particle-academy/react-fancy';
 import { AgentSurface } from '../.test-build/AgentSurface.js';
+import { CHAT_PROSE } from '../.test-build/content-policy.js';
 import { compositionSchema } from '../.test-build/agent-chat.js';
 import { SharedUiBridge } from '../.test-build/shared-ui-bridge.js';
 
@@ -57,4 +59,23 @@ test('published Human+ host awaits the owned server receipt and rejects stale fo
   finish(); await pending; assert.equal(done, true);
   host.dispose(); assert.equal(host.server.listTools().length, 0);
   await assert.rejects(() => host.dismiss(ui));
+});
+
+test('hostile markup in agent text never becomes active, with the chat allowlist or the kit defaults', () => {
+  const samples = {
+    script: 'Hello <script>steal()</script> **bold**',
+    handler: '<img src=x onerror="steal()"> **bold**',
+    link: '[pay](javascript:steal()) **bold**',
+    noscript: '<noscript><p title="</noscript><img src=x onerror=steal()>"></noscript> **bold**',
+    animate: '<svg><a><animate attributeName="href" values="javascript:steal()"/></a></svg> **bold**',
+  };
+  // Rendered where there is no browser parser: the kit must clean the text itself instead of passing it on.
+  const show = value => renderToStaticMarkup(React.createElement(ContentRenderer, { value, format: 'html' }));
+  for (const [name, text] of Object.entries(samples)) {
+    const chat = show(renderMarkdown(text, CHAT_PROSE)), plain = show(renderMarkdown(text));
+    for (const html of [chat, plain]) assert.doesNotMatch(html, /<(script|animate|noscript)|<[^>]*(onerror=|href="javascript:)/i, name);
+    assert.doesNotMatch(chat, /<(img|svg)/i, name);
+    assert.match(plain, /<strong>bold<[/]strong>/, name);
+  }
+  assert.match(show(renderMarkdown('[docs](https://example.com/a)')), /<a href="https:[/][/]example[.]com[/]a"/);
 });
