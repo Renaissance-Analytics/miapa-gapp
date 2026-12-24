@@ -9070,6 +9070,82 @@
           ]
         }
       ]
+    },
+    {
+      "id": "R02-RECEIPTS",
+      "risk": "A customer payment recorded without approval, beyond what is owed, against the wrong invoice or twice, or a bounced one left in place, would misstate cash and what customers owe.",
+      "scenarios": [
+        {
+          "id": "R02-RECEIPTS.apply",
+          "kind": "positive",
+          "given": "Two open invoices of one customer and a payment covering one and part of the other",
+          "when": "Read the card, approve, list receivables, report and verify, approve again, and pay the rest",
+          "then": "The card shows owed, applied and left per invoice; nothing is posted before approval; one entry debits cash and credits the receivable per invoice; the settled invoice is paid and the other shows what is left, tied to the ledger; income is unchanged by the payment; the repeat changes nothing; the final payment settles it.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_one_payment_settles_an_invoice_and_part_of_another_and_the_rest_stays_owed"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.void",
+          "kind": "negative",
+          "given": "Two payments across two invoices",
+          "when": "Void a part-paid invoice, void a payment too early, void it properly and again, then void the other payment and the invoice",
+          "then": "The part-paid invoice and the early date are refused; the void reverses the entry and its invoices are owed again while the other payment still counts; a second void is refused; once no payment remains the invoice can be voided; integrity holds.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_a_cancelled_payment_makes_its_invoices_owed_again_and_a_part_paid_invoice_cannot_be_cancelled"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.refusals",
+          "kind": "negative",
+          "given": "Payments over what is owed, not fully applied, repeated, for another customer, for voided or unknown invoices, below a cent, to a non-cash account, before the invoice, outside the period, padded, or by another person; two requests that together exceed an invoice; and a month closed after a request",
+          "when": "Request or approve them",
+          "then": "Each is refused with its code where one applies and nothing is posted; the second of the two and the late approval fail and record nothing.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_wrong_amounts_invoices_accounts_and_people_are_refused_and_nothing_is_posted"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.look-alike",
+          "kind": "positive",
+          "given": "A recorded payment and another of the same amount eight days later, and sixteen days later",
+          "when": "Request them",
+          "then": "The near one is shown on the card as a possible duplicate and can still be approved; the far one is not.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_a_similar_payment_is_pointed_out_but_allowed"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.bank-match",
+          "kind": "positive",
+          "given": "A recorded payment and a statement deposit for it a day later",
+          "when": "Import the statement, read the match candidates and match",
+          "then": "The payment is offered as the match, matching settles the row, and no second entry exists.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_a_bank_statement_deposit_is_matched_to_the_payment_instead_of_booked_twice"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.aging",
+          "kind": "positive",
+          "given": "Invoices due on the day and 1, 30, 31, 90 and 91 days late across two customers, one partly paid",
+          "when": "List receivables",
+          "then": "Each amount still owed falls in the right step, customers are listed most overdue first with their oldest days, and the totals agree with the ledger.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_what_is_owed_is_aged_by_customer_for_collections"
+          ]
+        },
+        {
+          "id": "R02-RECEIPTS.agent-tool",
+          "kind": "negative",
+          "given": "A recorded payment and the agent tools",
+          "when": "List receivables through the tool and pass payment arguments",
+          "then": "The tool result equals the service result; the padded call is an error; no payment is added.",
+          "tests": [
+            "tests.test_receipts.ReceiptTests.test_the_agent_tool_shows_payments_and_cannot_record_one"
+          ]
+        }
+      ]
     }
   ]
 }

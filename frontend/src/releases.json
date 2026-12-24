@@ -1,5 +1,15 @@
 [
   {
+    "id": "development-106",
+    "label": "Development update 106",
+    "cards": [
+      {
+        "title": "Customer payments",
+        "description": "Tell Maipa when a customer pays and it records the payment against their invoices for your approval, in part or in full. A payment that bounced can be cancelled. Ask who owes you and Maipa lists it by customer and by how late it is. Maipa does not send reminders, and overpayments are not handled yet. Tables on approval cards are easier to read."
+      }
+    ]
+  },
+  {
     "id": "development-105",
     "label": "Development update 105",
     "cards": [
@@ -186,16 +196,6 @@
       {
         "title": "Fix: Maipa can ask for every kind of change again",
         "description": "Over the last few updates, Maipa's list of the changes it can ask you to approve had grown too long and its end was cut off. Maipa could no longer see how to ask for opening balances, closing or reopening a period, confirming account setup, or releasing statements, and had to guess. The list is now short and complete, and a refused request tells Maipa what was expected."
-      }
-    ]
-  },
-  {
-    "id": "development-86",
-    "label": "Development update 86",
-    "cards": [
-      {
-        "title": "Released statements",
-        "description": "Once a period is closed, ask Maipa to release its statements. You approve the key figures, and the income statement, balance sheet and cash flow are kept exactly as they stood. If the books change afterwards, Maipa says the release is out of date and what differs, and you can approve a new one."
       }
     ]
   }
