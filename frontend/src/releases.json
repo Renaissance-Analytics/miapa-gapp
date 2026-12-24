@@ -5,7 +5,7 @@
     "cards": [
       {
         "title": "Invoices to your customers",
-        "description": "Tell Maipa who you bill and what for, and it records the invoice for your approval: each line is quantity times price, worked out to the cent and shown before you approve, posted to what customers owe you and to sales. An invoice number is used once, even if the invoice is cancelled. Ask what customers owe and Maipa lists unpaid invoices, overdue ones first, and checks the total against your receivables account. Recording a customer's payment against an invoice comes next; Maipa does not send invoices or handle sales tax."
+        "description": "Tell Maipa who you bill and what for, and it records the invoice for your approval, with each line worked out to the cent. An invoice number is never used twice. Ask what customers owe and Maipa lists unpaid invoices, overdue ones first. Recording payments against invoices is not built yet, and Maipa does not send invoices or handle sales tax."
       }
     ]
   },
