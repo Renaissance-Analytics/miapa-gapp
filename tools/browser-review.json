@@ -3,7 +3,7 @@
   "decision": "aligned",
   "reviewer": "Maipa independent expected-outcome browser review; no external reviewer or real-model acceptance claimed",
   "source_sha256": {
-    "tools/browser.mjs": "4a87c1cb71dc48d1349ae20d93129483e165326304abb8b9f698f6cb39d9a947",
+    "tools/browser.mjs": "281d7627c614083a0cc9202d7a4aa23a77b2b2acdb3f997df84b4ed466499d23",
     "tools/check_browser.py": "fc480ca6821653d6229b5879280c2642c8277d4976c770936bd0340605a94844",
     "tools/browser-profile.mjs": "f58974e329faeee19ab50d3baba85b052aea21fc45362d5c4d933ff942e39ebc",
     "tests/fixtures/agent_chat_peer.py": "3bea5ab2bc3725dff38f6c7a61df9ba65782330499fc4b9f3ff93b4d05cd200d"
@@ -401,5 +401,6 @@
   "vendors_tool_review": "The finite peer exact startup catalog adds maipa_books_vendors (read-only). No browser action, assertion or deadline changed.",
   "payables_tool_review": "The finite peer exact startup catalog adds maipa_books_payables (read-only). No browser action, assertion or deadline changed.",
   "claims_tool_review": "The finite peer exact startup catalog adds maipa_books_claims (read-only). No browser action, assertion or deadline changed.",
-  "receivables_tool_review": "The finite peer exact startup catalog adds maipa_books_receivables (read-only). No browser action, assertion or deadline changed."
+  "receivables_tool_review": "The finite peer exact startup catalog adds maipa_books_receivables (read-only). No browser action, assertion or deadline changed.",
+  "setup_prompt_diagnostic_review": "The saved-setup step now prints fixed booleans and the step identifier when it times out, then rethrows the same error. No action, assertion or deadline changed; the diagnostic was exercised with a forced failure on 2026-12-24."
 }
