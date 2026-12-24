@@ -564,18 +564,45 @@ test('invoice and customer approvals show the priced lines, the receivable and w
   assert.equal(parseApprovalList({ actor_id: '1', pending: [invoice], recent: [] }, '1').pending[0].operation, 'invoice.record');
   assert.equal(approvalMessage(invoice).proposal.title, 'Record an invoice');
   const content = approvalContent(invoice);
-  assert.match(content, /Invoice INV-0042 to Harbor Labs · 1012\.5000 USD · dated 2026-03-02, due 2026-04-01/);
-  assert.match(content, /\| Design work \| 7\.5000 \| 135\.0000 \| 4000 Sales \| 1012\.5000 \|/);
-  assert.match(content, /\| \*\*Total\*\* \| \| \| 1100 Accounts receivable \(debit\) \| 1012\.5000 \|/);
+  assert.match(content, /Invoice INV-0042 to Harbor Labs · 1012\.50 USD · dated 2026-03-02, due 2026-04-01/);
+  assert.match(content, /\| Design work \| 7\.50 \| 135\.00 \| 4000 Sales \| 1012\.50 \|/);
+  assert.match(content, /\| \*\*Total\*\* \| \| \| 1100 Accounts receivable \(debit\) \| 1012\.50 \|/);
   assert.match(content, /Maipa does not send the invoice\./);
   assert.match(approvalContent({ ...invoice, detail: null }), /its number may already be used\. Approving will fail/);
   const cancel = { ...post, operation: 'invoice.void', summary: 'Cancel', payload: { book_id: id(2) },
     detail: { books: 'Synthetic Co', currency: 'USD', customer: 'Harbor Labs', number: 'INV-0042', total: '1012.5000', invoice_date: '2026-03-02', date: '2026-03-05', current: true } };
   assert.equal(approvalMessage(cancel).proposal.title, 'Cancel an invoice');
-  assert.match(approvalContent(cancel), /Cancel unpaid invoice INV-0042 to Harbor Labs \(1012\.5000 USD, dated 2026-03-02\) by posting the exact opposite of its entry on 2026-03-05\. .*the number is not used again\./);
+  assert.match(approvalContent(cancel), /Cancel unpaid invoice INV-0042 to Harbor Labs \(1012\.50 USD, dated 2026-03-02\) by posting the exact opposite of its entry on 2026-03-05\. .*the number is not used again\./);
   assert.match(approvalContent({ ...cancel, detail: null }), /can no longer be cancelled as asked/);
   const customer = { ...post, operation: 'customer.add', summary: 'Add Harbor', payload: { book_id: id(2) }, detail: { books: 'Synthetic Co', name: 'Harbor Labs', current: true } };
   assert.equal(approvalMessage(customer).proposal.title, 'Add a customer');
   assert.match(approvalContent(customer), /Add Harbor Labs to the customers of the Synthetic Co books\. No entry or balance changes\./);
   assert.match(approvalContent({ ...customer, detail: null }), /can no longer be added as asked/);
+});
+
+test('customer payment approvals show what each invoice has left, a similar payment and what cancelling reopens', () => {
+  const detail = { books: 'Synthetic Co', currency: 'USD', customer: 'Harbor Labs', date: '2026-03-20', amount: '700.0000', cash_account: '1000 Checking', current: true, possible_duplicates: [],
+    invoices: [{ number: 'INV-1', due_date: '2026-03-10', owed: '300.0000', applied: '300.0000', left: '0.0000' }, { number: 'INV-2', due_date: '2026-04-01', owed: '1000.5000', applied: '400.0000', left: '600.5000' }] };
+  const receipt = { ...post, operation: 'receipt.record', summary: 'Harbor paid', payload: { book_id: id(2) }, detail };
+  assert.equal(parseApprovalList({ actor_id: '1', pending: [receipt], recent: [] }, '1').pending[0].operation, 'receipt.record');
+  assert.equal(approvalMessage(receipt).proposal.title, 'Record a customer payment');
+  const content = approvalContent(receipt);
+  assert.ok(content.includes('700.00 USD from Harbor Labs into 1000 Checking on 2026-03-20'));
+  assert.ok(content.includes('| INV-1 | 2026-03-10 | 300.00 | 300.00 | 0.00 |'));
+  assert.ok(content.includes('| INV-2 | 2026-04-01 | 1000.50 | 400.00 | 600.50 |'));
+  assert.ok(content.includes('It records money you have already received; Maipa does not collect it.'));
+  assert.ok(!content.includes('Possible duplicate'));
+  assert.ok(approvalContent({ ...receipt, detail: { ...detail, possible_duplicates: [{ date: '2026-03-18', amount: '700.0000', invoices: 'INV-1, INV-2' }] } })
+    .includes('**Possible duplicate:** Harbor Labs already has a payment of the same amount recorded: 2026-03-18 for INV-1, INV-2. Approve only if this is a separate payment.'));
+  assert.match(approvalContent({ ...receipt, detail: null }), /an invoice may already be paid or cancelled. Approving will fail/);
+  const cancel = { ...post, operation: 'receipt.void', summary: 'Bounced', payload: { book_id: id(2) },
+    detail: { books: 'Synthetic Co', currency: 'USD', customer: 'Harbor Labs', received: '2026-03-20', amount: '700.0000', date: '2026-03-25', current: true, invoices: [{ number: 'INV-1', amount: '300.0000' }, { number: 'INV-2', amount: '400.0000' }] } };
+  assert.equal(approvalMessage(cancel).proposal.title, 'Cancel a customer payment');
+  assert.ok(approvalContent(cancel).includes('Cancel the payment of 700.00 USD from Harbor Labs received 2026-03-20 by posting the exact opposite of its entry on 2026-03-25. Owed again: INV-1 (300.00), INV-2 (400.00). The original entry stays in your records.'));
+  assert.match(approvalContent({ ...cancel, detail: null }), /can no longer be cancelled as asked/);
+  // A price finer than a cent is never rounded on the card.
+  const fine = { ...post, operation: 'invoice.record', summary: 'Fine price', payload: { book_id: id(2) }, detail: { books: 'Synthetic Co', currency: 'USD', customer: 'Harbor Labs', number: 'INV-3', invoice_date: '2026-03-02',
+    due_date: '2026-04-01', total: '100.0100', receivable: '1100 Accounts receivable', current: true, lines: [{ description: 'Units', quantity: '3.0000', unit_price: '33.3350', amount: '100.0100', account: '4000 Sales' }, { description: 'Bits', quantity: '0.1234', unit_price: '1.0000', amount: '0.1200', account: '4000 Sales' }] } };
+  assert.ok(approvalContent(fine).includes('| Units | 3.00 | 33.335 | 4000 Sales | 100.01 |'));
+  assert.ok(approvalContent(fine).includes('| Bits | 0.1234 | 1.00 | 4000 Sales | 0.12 |'));
 });

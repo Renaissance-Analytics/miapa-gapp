@@ -80,10 +80,12 @@ class InvoiceTests(TestCase):
         self.assertEqual([(line.account.code, line.debit_units, line.credit_units) for line in entry.lines.order_by('position')],
                          [('1100', 10624900, 0), ('4000', 0, 10125000), ('4000', 0, 499900)])
         self.assertEqual(self.listed(), {'book_id': self.book['id'], 'currency': 'USD', 'as_of': '2026-03-20', 'open_total': '1062.4900', 'overdue_total': '0.0000',
-            'ledger_receivable': '1062.4900', 'difference': '0.0000', 'next_number': 'INV-0043', 'recent': [],
+            'ledger_receivable': '1062.4900', 'difference': '0.0000', 'next_number': 'INV-0043', 'recent': [], 'receipts': [],
+            'aging': {'not_due': '1062.4900', 'days_1_30': '0.0000', 'days_31_60': '0.0000', 'days_61_90': '0.0000', 'over_90': '0.0000'},
+            'by_customer': [{'customer': 'Synthetic Harbor Labs', 'owed': '1062.4900', 'overdue': '0.0000', 'oldest_days_overdue': 0, 'invoices': 1}],
             'customers': [{'id': self.harbor, 'name': 'Synthetic Harbor Labs'}, {'id': self.orchard, 'name': 'Synthetic Orchard Co'}],
             'invoices': [{'id': str(invoice.pk), 'customer': 'Synthetic Harbor Labs', 'number': 'INV-0042', 'invoice_date': '2026-03-02', 'due_date': '2026-04-01',
-                          'total': '1062.4900', 'state': 'open', 'days_overdue': 0, 'lines': 2}]})
+                          'total': '1062.4900', 'received': '0.0000', 'owed': '1062.4900', 'state': 'open', 'days_overdue': 0, 'lines': 2}]})
         report = ledger.financial_report(self.user, self.book['id'], {'from': '2026-01-01', 'to': '2026-03-31'})
         self.assertEqual(report['income_statement']['total_income'], '1062.4900')
         self.assertEqual(ledger.verify_book(self.user, self.book['id'])['findings'], [])

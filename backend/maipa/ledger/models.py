@@ -416,3 +416,34 @@ class Invoice(models.Model):
         constraints = [models.CheckConstraint(condition=models.Q(state__in=('open', 'paid', 'void')), name='ledger_invoice_state'),
                        models.CheckConstraint(condition=models.Q(total_units__gt=0), name='ledger_invoice_total'),
                        models.CheckConstraint(condition=models.Q(due_date__gte=models.F('invoice_date')), name='ledger_invoice_due')]
+
+
+class Receipt(models.Model):
+    """Money a customer paid. Its amounts live in the journal entry it points to; its applications say which invoices it settled."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    book = models.ForeignKey(Book, related_name='receipts', on_delete=models.PROTECT)
+    customer = models.ForeignKey(Customer, related_name='receipts', on_delete=models.PROTECT)
+    received_on = models.DateField()
+    amount_units = models.BigIntegerField()
+    cash_account = models.ForeignKey(Account, related_name='+', on_delete=models.PROTECT)
+    state = models.CharField(max_length=6, default='posted')
+    journal = models.ForeignKey(Journal, related_name='+', on_delete=models.PROTECT)
+    void_journal = models.ForeignKey(Journal, related_name='+', null=True, on_delete=models.PROTECT)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(state__in=('posted', 'void')), name='ledger_receipt_state'),
+                       models.CheckConstraint(condition=models.Q(amount_units__gt=0), name='ledger_receipt_amount')]
+
+
+class ReceiptApplication(models.Model):
+    """The part of a receipt that settled an invoice."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    receipt = models.ForeignKey(Receipt, related_name='applications', on_delete=models.PROTECT)
+    invoice = models.ForeignKey(Invoice, related_name='applications', on_delete=models.PROTECT)
+    units = models.BigIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('receipt', 'invoice'), name='ledger_receipt_invoice'),
+                       models.CheckConstraint(condition=models.Q(units__gt=0), name='ledger_receipt_units')]

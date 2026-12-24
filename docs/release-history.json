@@ -1,5 +1,15 @@
 [
   {
+    "id": "development-86",
+    "label": "Development update 86",
+    "cards": [
+      {
+        "title": "Released statements",
+        "description": "Once a period is closed, ask Maipa to release its statements. You approve the key figures, and the income statement, balance sheet and cash flow are kept exactly as they stood. If the books change afterwards, Maipa says the release is out of date and what differs, and you can approve a new one."
+      }
+    ]
+  },
+  {
     "id": "development-85",
     "label": "Development update 85",
     "cards": [

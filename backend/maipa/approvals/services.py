@@ -267,6 +267,10 @@ OPERATIONS = {
         lambda user, p: ledger_receivables.record_check(_plan_book(user, p), {key: value for key, value in p.items() if key != 'book_id'}), lambda user, p: ledger_receivables.record(user, p['book_id'], {key: value for key, value in p.items() if key != 'book_id'})),
     'invoice.void': (('book_id', 'invoice_id', 'date'),
         lambda user, p: ledger_receivables.void_check(_plan_book(user, p), {key: value for key, value in p.items() if key != 'book_id'}), lambda user, p: ledger_receivables.void(user, p['book_id'], {key: value for key, value in p.items() if key != 'book_id'})),
+    'receipt.record': (('book_id', 'customer_id', 'date', 'amount', 'cash_account_id', 'applied'),
+        lambda user, p: ledger_receivables.receipt_check(_plan_book(user, p), {key: value for key, value in p.items() if key != 'book_id'}), lambda user, p: ledger_receivables.receive(user, p['book_id'], {key: value for key, value in p.items() if key != 'book_id'})),
+    'receipt.void': (('book_id', 'receipt_id', 'date'),
+        lambda user, p: ledger_receivables.receipt_void_check(_plan_book(user, p), {key: value for key, value in p.items() if key != 'book_id'}), lambda user, p: ledger_receivables.receipt_void(user, p['book_id'], {key: value for key, value in p.items() if key != 'book_id'})),
     'vendor.add': (('book_id', 'name'), lambda user, p: ledger_vendors.add_check(_plan_book(user, p), {'name': p['name']}),
         lambda user, p: ledger_vendors.add(user, p['book_id'], {'name': p['name']})),
     'vendor.payment': (('book_id', 'vendor_id', 'method', 'details', 'verified_by', 'expected_version'),
@@ -334,12 +338,13 @@ def _detail(row):
             book = Book.objects.select_related('entity').get(pk=row.payload['book_id'])
             rest = {key: value for key, value in row.payload.items() if key != 'book_id'}
             return {'bill.record': ledger_bills.describe, 'bill.pay': ledger_bills.describe_pay, 'bill.void': ledger_bills.describe_void}[row.operation](book, rest)
-        if row.operation in ('customer.add', 'invoice.record', 'invoice.void'):
+        if row.operation in ('customer.add', 'invoice.record', 'invoice.void', 'receipt.record', 'receipt.void'):
             book = Book.objects.select_related('entity').get(pk=row.payload['book_id'])
             rest = {key: value for key, value in row.payload.items() if key != 'book_id'}
             if row.operation == 'customer.add':
                 return {'books': book.entity.name, 'name': ledger_receivables.add_check(book, rest), 'current': True}
-            return {'invoice.record': ledger_receivables.describe, 'invoice.void': ledger_receivables.describe_void}[row.operation](book, rest)
+            return {'invoice.record': ledger_receivables.describe, 'invoice.void': ledger_receivables.describe_void,
+                    'receipt.record': ledger_receivables.describe_receipt, 'receipt.void': ledger_receivables.describe_receipt_void}[row.operation](book, rest)
         if row.operation in ('vendor.add', 'vendor.payment'):
             book = Book.objects.select_related('entity').get(pk=row.payload['book_id'])
             rest = {key: value for key, value in row.payload.items() if key != 'book_id'}

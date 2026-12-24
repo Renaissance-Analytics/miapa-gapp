@@ -2515,6 +2515,16 @@
           "tests": [
             "approvals.test.mjs#invoice and customer approvals show the priced lines, the receivable and what cancelling keeps"
           ]
+        },
+        {
+          "id": "A03-APPROVALS-UI.receipt-cards",
+          "kind": "negative",
+          "given": "Requests to record and cancel a customer payment, one similar to an earlier payment, ones no longer valid, and an invoice priced finer than a cent",
+          "when": "Parse and render their cards",
+          "then": "The payment card shows what each invoice owed, what this payment covers and what is left, points out the similar payment, and says Maipa does not collect money; the cancel card lists what is owed again; invalid ones say approving will fail; amounts show cents without rounding away a finer price.",
+          "tests": [
+            "approvals.test.mjs#customer payment approvals show what each invoice has left, a similar payment and what cancelling reopens"
+          ]
         }
       ]
     }

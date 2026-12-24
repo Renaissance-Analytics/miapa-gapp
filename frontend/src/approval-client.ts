@@ -15,9 +15,9 @@ const uuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}
 const hash = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const text = (v: unknown, max: number): v is string => typeof v === 'string' && v.length <= max;
 const unavailable = () => Error('We could not confirm your pending approvals. Nothing was changed. Reload and review before trying again.');
-const OPERATIONS = ['books.create', 'account.create', 'account.cash', 'account.restricted', 'statement.import', 'statement.account', 'statement.balances', 'reconciliation.record', 'statement.match', 'statement.duplicate', 'journal.post', 'journal.reverse', 'journal.discard', 'accrual.post', 'schedule.create', 'schedule.stop', 'workflow.schedule', 'workflow.unschedule', 'report.release', 'group.create', 'group.eliminate', 'group.remove', 'plan.add', 'plan.remove', 'budget.set', 'budget.clear', 'decision.record', 'decision.close', 'vendor.add', 'vendor.payment', 'customer.add', 'invoice.record', 'invoice.void', 'bill.record', 'bill.pay', 'bill.void', 'claim.record', 'claim.reimburse', 'claim.void', 'opening.balance', 'period.close', 'period.reopen', 'setup.confirm'];
+const OPERATIONS = ['books.create', 'account.create', 'account.cash', 'account.restricted', 'statement.import', 'statement.account', 'statement.balances', 'reconciliation.record', 'statement.match', 'statement.duplicate', 'journal.post', 'journal.reverse', 'journal.discard', 'accrual.post', 'schedule.create', 'schedule.stop', 'workflow.schedule', 'workflow.unschedule', 'report.release', 'group.create', 'group.eliminate', 'group.remove', 'plan.add', 'plan.remove', 'budget.set', 'budget.clear', 'decision.record', 'decision.close', 'vendor.add', 'vendor.payment', 'customer.add', 'invoice.record', 'invoice.void', 'receipt.record', 'receipt.void', 'bill.record', 'bill.pay', 'bill.void', 'claim.record', 'claim.reimburse', 'claim.void', 'opening.balance', 'period.close', 'period.reopen', 'setup.confirm'];
 const TITLES: Record<string, string> = { 'books.create': 'Create books', 'account.create': 'Add an account', 'account.cash': 'Mark a bank or cash account', 'account.restricted': 'Set cash aside',
-  'statement.import': 'Import a bank statement', 'journal.post': 'Post a journal entry', 'statement.account': 'Tie a statement to its bank account', 'statement.balances': 'Add a statement\'s balances', 'reconciliation.record': 'Record a bank reconciliation', 'statement.match': 'Match a statement line to an entry', 'statement.duplicate': 'Mark a repeated statement line', 'journal.reverse': 'Reverse a posted entry', 'journal.discard': 'Discard a draft entry', 'accrual.post': 'Post an accrual and its reversal', 'workflow.schedule': 'Run a workflow on a schedule', 'workflow.unschedule': 'Stop a scheduled workflow', 'report.release': 'Release statements', 'group.create': 'Group businesses together', 'group.eliminate': 'Leave out dealings between businesses', 'group.remove': 'Remove a group', 'plan.add': 'Add to your cash plan', 'plan.remove': 'Remove from your cash plan', 'budget.set': 'Set your budget', 'budget.clear': 'Clear a budget', 'decision.record': 'Record a decision to revisit', 'decision.close': 'Close a decision', 'vendor.add': 'Add a vendor', 'vendor.payment': 'Set how a vendor is paid', 'customer.add': 'Add a customer', 'invoice.record': 'Record an invoice', 'invoice.void': 'Cancel an invoice', 'bill.record': 'Record a bill', 'bill.pay': 'Record a bill payment', 'bill.void': 'Cancel a bill', 'claim.record': 'Record an expense claim', 'claim.reimburse': 'Record a reimbursement', 'claim.void': 'Cancel an expense claim', 'schedule.create': 'Set up a recurring entry', 'schedule.stop': 'Stop a recurring entry', 'opening.balance': 'Record opening balances', 'period.close': 'Close the books', 'period.reopen': 'Reopen the books', 'setup.confirm': 'Save your account setup' };
+  'statement.import': 'Import a bank statement', 'journal.post': 'Post a journal entry', 'statement.account': 'Tie a statement to its bank account', 'statement.balances': 'Add a statement\'s balances', 'reconciliation.record': 'Record a bank reconciliation', 'statement.match': 'Match a statement line to an entry', 'statement.duplicate': 'Mark a repeated statement line', 'journal.reverse': 'Reverse a posted entry', 'journal.discard': 'Discard a draft entry', 'accrual.post': 'Post an accrual and its reversal', 'workflow.schedule': 'Run a workflow on a schedule', 'workflow.unschedule': 'Stop a scheduled workflow', 'report.release': 'Release statements', 'group.create': 'Group businesses together', 'group.eliminate': 'Leave out dealings between businesses', 'group.remove': 'Remove a group', 'plan.add': 'Add to your cash plan', 'plan.remove': 'Remove from your cash plan', 'budget.set': 'Set your budget', 'budget.clear': 'Clear a budget', 'decision.record': 'Record a decision to revisit', 'decision.close': 'Close a decision', 'vendor.add': 'Add a vendor', 'vendor.payment': 'Set how a vendor is paid', 'customer.add': 'Add a customer', 'invoice.record': 'Record an invoice', 'invoice.void': 'Cancel an invoice', 'receipt.record': 'Record a customer payment', 'receipt.void': 'Cancel a customer payment', 'bill.record': 'Record a bill', 'bill.pay': 'Record a bill payment', 'bill.void': 'Cancel a bill', 'claim.record': 'Record an expense claim', 'claim.reimburse': 'Record a reimbursement', 'claim.void': 'Cancel an expense claim', 'schedule.create': 'Set up a recurring entry', 'schedule.stop': 'Stop a recurring entry', 'opening.balance': 'Record opening balances', 'period.close': 'Close the books', 'period.reopen': 'Reopen the books', 'setup.confirm': 'Save your account setup' };
 
 function request(v: unknown): v is ApprovalRequest {
   return object(v) && exact(v, ['id', 'operation', 'summary', 'payload', 'payload_hash', 'batch_id', 'state', 'detail', 'result', 'error', 'created_at', 'decided_at'])
@@ -108,6 +108,8 @@ export async function decideApprovalBatch(user: string, items: ApprovalRequest[]
 }
 
 const cell = (v: unknown, limit = 200) => String(v ?? '').replace(/[|\\`*_<>\[\]]/g, ' ').slice(0, limit);
+/** A figure to the cent, keeping any smaller part that is not zero. */
+const amount = (v: unknown) => cell(v).replace(/^(-?[0-9]+[.][0-9]{2})(?:00|([0-9])0)$/, '$1$2');
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 function timetable(d: Record<string, unknown>) {
   const hour = typeof d.hour === 'number' && Number.isInteger(d.hour) && d.hour >= 0 && d.hour <= 23 ? `${String(d.hour).padStart(2, '0')}:00 UTC` : 'an unknown time';
@@ -188,16 +190,29 @@ export function approvalContent(item: ApprovalRequest): string {
       : 'This customer can no longer be added as asked. Approving will fail; ask Maipa to prepare it again.');
   } else if (item.operation === 'invoice.record') {
     if (d && d.current === true && Array.isArray(d.lines)) {
-      lines.push('', `Invoice ${cell(d.number)} to ${cell(d.customer)} · ${cell(d.total)} ${cell(d.currency)} · dated ${cell(d.invoice_date)}, due ${cell(d.due_date)}`,
+      lines.push('', `Invoice ${cell(d.number)} to ${cell(d.customer)} · ${amount(d.total)} ${cell(d.currency)} · dated ${cell(d.invoice_date)}, due ${cell(d.due_date)}`,
         '', '| What | Quantity | Unit price | Account | Amount |', '|---|---:|---:|---|---:|',
-        ...d.lines.filter(object).map(l => `| ${cell(l.description)} | ${cell(l.quantity)} | ${cell(l.unit_price)} | ${cell(l.account)} | ${cell(l.amount)} |`),
-        `| **Total** | | | ${cell(d.receivable)} (debit) | ${cell(d.total)} |`,
+        ...d.lines.filter(object).map(l => `| ${cell(l.description)} | ${amount(l.quantity)} | ${amount(l.unit_price)} | ${cell(l.account)} | ${amount(l.amount)} |`),
+        `| **Total** | | | ${cell(d.receivable)} (debit) | ${amount(d.total)} |`,
         '', `Approving posts this entry in the ${cell(d.books)} books and keeps the invoice as owed to you until the payment is recorded. Maipa does not send the invoice.`);
     } else lines.push('', 'This invoice can no longer be recorded as asked: its number may already be used. Approving will fail; ask Maipa to prepare it again.');
   } else if (item.operation === 'invoice.void') {
     lines.push('', d && d.current === true
-      ? `Cancel unpaid invoice ${cell(d.number)} to ${cell(d.customer)} (${cell(d.total)} ${cell(d.currency)}, dated ${cell(d.invoice_date)}) by posting the exact opposite of its entry on ${cell(d.date)}. The original entry stays in your records and the number is not used again.`
-      : 'This invoice can no longer be cancelled as asked: it may already be paid or cancelled. Approving will fail.');
+      ? `Cancel unpaid invoice ${cell(d.number)} to ${cell(d.customer)} (${amount(d.total)} ${cell(d.currency)}, dated ${cell(d.invoice_date)}) by posting the exact opposite of its entry on ${cell(d.date)}. The original entry stays in your records and the number is not used again.`
+      : 'This invoice can no longer be cancelled as asked: a payment may be recorded against it, or it may already be cancelled. Approving will fail.');
+  } else if (item.operation === 'receipt.record') {
+    if (d && d.current === true && Array.isArray(d.invoices)) {
+      const alike = Array.isArray(d.possible_duplicates) ? d.possible_duplicates.filter(object) : [];
+      lines.push('', `${amount(d.amount)} ${cell(d.currency)} from ${cell(d.customer)} into ${cell(d.cash_account)} on ${cell(d.date)}`,
+        '', '| Invoice | Due | Owed | This payment | Left to pay |', '|---|---|---:|---:|---:|',
+        ...d.invoices.filter(object).map(l => `| ${cell(l.number)} | ${cell(l.due_date)} | ${amount(l.owed)} | ${amount(l.applied)} | ${amount(l.left)} |`));
+      if (alike.length) lines.push('', `**Possible duplicate:** ${cell(d.customer)} already has a payment of the same amount recorded: ${alike.map(r => `${cell(r.date)} for ${cell(r.invoices)}`).join('; ')}. Approve only if this is a separate payment.`);
+      lines.push('', `Approving records this payment in the ${cell(d.books)} books and takes it off what the customer owes. It records money you have already received; Maipa does not collect it.`);
+    } else lines.push('', 'This payment can no longer be recorded as asked: an invoice may already be paid or cancelled. Approving will fail; ask Maipa to prepare it again.');
+  } else if (item.operation === 'receipt.void') {
+    lines.push('', d && d.current === true && Array.isArray(d.invoices)
+      ? `Cancel the payment of ${amount(d.amount)} ${cell(d.currency)} from ${cell(d.customer)} received ${cell(d.received)} by posting the exact opposite of its entry on ${cell(d.date)}. Owed again: ${d.invoices.filter(object).map(l => `${cell(l.number)} (${amount(l.amount)})`).join(', ')}. The original entry stays in your records.`
+      : 'This payment can no longer be cancelled as asked: it may already be cancelled. Approving will fail.');
   } else if (item.operation === 'bill.record') {
     if (d && d.current === true) {
       const alike = Array.isArray(d.possible_duplicates) ? d.possible_duplicates.filter(object) : [];

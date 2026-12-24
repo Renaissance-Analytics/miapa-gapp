@@ -188,4 +188,17 @@ invoice is voided, so a number always points to one document. `maipa_books_recei
 customers and their open invoices, overdue first, with the total beside the posted balance of the receivable accounts
 (any difference is reported, never adjusted) and `next_number`, the number after the latest one that ends in digits.
 
-Not handled yet: receipts against invoices, partial payments, credit notes, sales tax and sending invoices.
+`receipt.record {book_id, customer_id, date, amount, cash_account_id, applied}` records money a customer paid, source
+kind `receipt`: the amount is debited to a bank or cash account and credited to the receivable of each invoice in
+`applied`, a list of `{invoice_id, amount}`. The parts must add up to the amount exactly and none may exceed what its
+invoice still owes; part payments are fine, and an invoice is `paid` when nothing is left. A payment from the same
+customer for the same amount within ten days is allowed but shown on the card as a possible duplicate. `receipt.void`
+reverses a payment that bounced or was entered wrongly, and its invoices are owed again. An invoice with a payment
+recorded against it cannot be voided until that payment is. A deposit on an imported statement is settled by matching
+its row to the payment's entry (`statement.match`).
+
+For collections, `maipa_books_receivables` also gives `aging` (what is owed, not due and by 30-day steps overdue),
+`by_customer` with the most overdue first, and the latest `receipts`.
+
+Not handled yet: money beyond the open invoices (overpayments, deposits), fees taken out of a payment, credit notes,
+write-offs, sales tax, and sending invoices or reminders.
