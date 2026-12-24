@@ -1,11 +1,21 @@
 [
   {
-    "id": "development-104",
-    "label": "Development update 104",
+    "id": "development-105",
+    "label": "Development update 105",
     "cards": [
       {
         "title": "Invoices to your customers",
         "description": "Tell Maipa who you bill and what for, and it records the invoice for your approval: each line is quantity times price, worked out to the cent and shown before you approve, posted to what customers owe you and to sales. An invoice number is used once, even if the invoice is cancelled. Ask what customers owe and Maipa lists unpaid invoices, overdue ones first, and checks the total against your receivables account. Recording a customer's payment against an invoice comes next; Maipa does not send invoices or handle sales tax."
+      }
+    ]
+  },
+  {
+    "id": "development-104",
+    "label": "Development update 104",
+    "cards": [
+      {
+        "title": "Security updates",
+        "description": "Text from Maipa in the chat and beside it is now shown with the latest security fixes from the interface kit, which close several ways that harmful code hidden in text could try to run. Very long lines no longer slow the page down while a reply arrives. The web framework Maipa runs on is also updated to its latest security release. Nothing you do changes."
       }
     ]
   },
@@ -186,16 +196,6 @@
       {
         "title": "Released statements",
         "description": "Once a period is closed, ask Maipa to release its statements. You approve the key figures, and the income statement, balance sheet and cash flow are kept exactly as they stood. If the books change afterwards, Maipa says the release is out of date and what differs, and you can approve a new one."
-      }
-    ]
-  },
-  {
-    "id": "development-85",
-    "label": "Development update 85",
-    "cards": [
-      {
-        "title": "Workflows on a schedule",
-        "description": "Ask Maipa to run a published workflow every day, every week or every month at an hour you choose. You approve the schedule once; Maipa then starts each run by itself, once per time, and stops if your access is removed. Workflows still cannot change your books."
       }
     ]
   }
