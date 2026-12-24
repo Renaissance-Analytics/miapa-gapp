@@ -1,5 +1,15 @@
 [
   {
+    "id": "development-85",
+    "label": "Development update 85",
+    "cards": [
+      {
+        "title": "Workflows on a schedule",
+        "description": "Ask Maipa to run a published workflow every day, every week or every month at an hour you choose. You approve the schedule once; Maipa then starts each run by itself, once per time, and stops if your access is removed. Workflows still cannot change your books."
+      }
+    ]
+  },
+  {
     "id": "development-84",
     "label": "Development update 84",
     "cards": [

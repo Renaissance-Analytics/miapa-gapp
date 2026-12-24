@@ -436,7 +436,14 @@ try {
     await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await openAccountSetup();
     await until(() => evaluate("!document.querySelector('[data-pane=agent]').inert && document.querySelector('[data-pane=work]').inert"), 'mobile account conversation');
-    const atStep = step => until(() => evaluate(`document.querySelector('[data-setup-step]')?.dataset.setupStep === ${JSON.stringify(step)} && document.querySelector('[data-setup-step]').getAttribute('aria-busy') === 'false'`), 'saved setup prompt');
+    const atStep = step => until(() => evaluate(`document.querySelector('[data-setup-step]')?.dataset.setupStep === ${JSON.stringify(step)} && document.querySelector('[data-setup-step]').getAttribute('aria-busy') === 'false'`), 'saved setup prompt').catch(async error => {
+      // Fixed booleans and the step identifier only, so a timeout says whether the panel was closed, loading, refused or on another step.
+      const seen = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Account setup'),s=document.querySelector('[data-setup-step]'),c=document.querySelector('.setup-chat');
+        return {button:!!b,expanded:b?.getAttribute('aria-expanded')==='true',panel:!!c,panelBusy:c?.getAttribute('aria-busy')==='true',alert:!!c?.querySelector('[role=alert]'),step:s?.dataset.setupStep??null,stepBusy:s?.getAttribute('aria-busy')==='true',loaded:document.readyState==='complete'};})()`).catch(() => null);
+      const api = await evaluate("fetch('/api/onboarding/',{cache:'no-store'}).then(r=>r.status)").catch(() => null);
+      console.error('Setup prompt diagnostic', JSON.stringify({ wanted: step, seen, api }));
+      throw error;
+    });
     checkpoint = 'setup_display_name';
     await atStep('display_name');
     await fill('maipa-setup-answer', 'Synthetic onboarding owner');
