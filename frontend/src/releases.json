@@ -1,5 +1,15 @@
 [
   {
+    "id": "development-104",
+    "label": "Development update 104",
+    "cards": [
+      {
+        "title": "Security updates",
+        "description": "Text from Maipa in the chat and beside it is now shown with the latest security fixes from the interface kit, which close several ways that harmful code hidden in text could try to run. Very long lines no longer slow the page down while a reply arrives. The web framework Maipa runs on is also updated to its latest security release. Nothing you do changes."
+      }
+    ]
+  },
+  {
     "id": "development-103",
     "label": "Development update 103",
     "cards": [
@@ -186,16 +196,6 @@
       {
         "title": "Workflows on a schedule",
         "description": "Ask Maipa to run a published workflow every day, every week or every month at an hour you choose. You approve the schedule once; Maipa then starts each run by itself, once per time, and stops if your access is removed. Workflows still cannot change your books."
-      }
-    ]
-  },
-  {
-    "id": "development-84",
-    "label": "Development update 84",
-    "cards": [
-      {
-        "title": "Accruals that undo themselves",
-        "description": "For a cost or income that belongs to one month but is billed in the next, Maipa can ask you once to post the entry at month end and its exact opposite on the date you choose. Each month then shows only what belongs to it."
       }
     ]
   }
