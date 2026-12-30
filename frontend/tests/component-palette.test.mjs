@@ -15,8 +15,8 @@ test('fine-grained Fancy heading and callout render inert commentary with stable
   const html = renderToStaticMarkup(React.createElement(AgentSurface, { userId: '1', ui: { composition: { title: 'Overview', schema } } }));
   assert.match(html, /data-react-fancy-heading/); assert.match(html, /data-react-fancy-callout/);
   assert.match(html, /&lt;script&gt;unsafe&lt;\/script&gt;/); assert.doesNotMatch(html, /<script/);
-  // Fancy deliberately leaves HTML inert during server rendering; browser parity is checked natively.
-  assert.match(html, /&lt;strong&gt;current&lt;\/strong&gt;/); assert.match(html, /Maipa · commentary/);
+  // With the chat allowlist passed to the kit, a server render is cleaned and formatted like the browser's.
+  assert.match(html, /<strong>current<[/]strong>/); assert.match(html, /Maipa · commentary/);
 });
 
 test('client-table definitions contain only approved ordered columns and no record or executable bindings', () => {

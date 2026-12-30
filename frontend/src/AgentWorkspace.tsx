@@ -267,7 +267,7 @@ export function AgentWorkspace({ userId, headerHost, layout, onResize, onResizeC
             renderRow={message => <div className="chat-row"><article className={`chat-message ${message.role}`} data-message-id={message.id}>
               <span>{message.role === 'user' ? 'You' : 'Maipa'}</span>
               {message.role === 'user' ? <Text size="sm" className="chat-user-text">{message.text}</Text>
-                : <ContentRenderer value={renderMarkdown(message.text, CHAT_PROSE)} format="html" className="maipa-content" />}
+                : <ContentRenderer value={renderMarkdown(message.text, CHAT_PROSE)} format="html" sanitize={CHAT_PROSE} className="maipa-content" />}
               {message.state === 'interrupted' && <small>Interrupted · partial reply retained</small>}
             </article></div>} />}
           {!follow && <Button size="sm" variant="ghost" onClick={() => setFollow(true)}>Back to latest{unseen ? ` (${unseen} new)` : ''}</Button>}

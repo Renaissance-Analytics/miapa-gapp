@@ -1,5 +1,15 @@
 [
   {
+    "id": "development-87",
+    "label": "Development update 87",
+    "cards": [
+      {
+        "title": "Fix: Maipa can ask for every kind of change again",
+        "description": "Over the last few updates, Maipa's list of the changes it can ask you to approve had grown too long and its end was cut off. Maipa could no longer see how to ask for opening balances, closing or reopening a period, confirming account setup, or releasing statements, and had to guess. The list is now short and complete, and a refused request tells Maipa what was expected."
+      }
+    ]
+  },
+  {
     "id": "development-86",
     "label": "Development update 86",
     "cards": [

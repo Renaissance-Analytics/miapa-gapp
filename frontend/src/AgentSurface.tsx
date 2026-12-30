@@ -28,11 +28,11 @@ function SharedClientCatalog() {
 registerSchemaComponents({
   'Maipa.Stack': ({ children }) => <div className="composition-stack">{children as React.ReactNode}</div>,
   'Maipa.Note': ({ text }) => <div className="agent-commentary"><small>Maipa · commentary</small>
-    <ContentRenderer value={renderMarkdown(String(text), CHAT_PROSE)} format="html" className="maipa-content" /></div>,
+    <ContentRenderer value={renderMarkdown(String(text), CHAT_PROSE)} format="html" sanitize={CHAT_PROSE} className="maipa-content" /></div>,
   'Maipa.Heading': ({ text }) => <Heading as="h3" size="md" weight="semibold">{String(text)}</Heading>,
   'Maipa.Callout': ({ text, tone }) => <Callout className="composition-callout" role="note"
     color={tone === 'attention' ? 'amber' : tone === 'info' ? 'blue' : 'zinc'}><small>Maipa · commentary</small>
-    <ContentRenderer value={renderMarkdown(String(text), CHAT_PROSE)} format="html" className="maipa-content" /></Callout>,
+    <ContentRenderer value={renderMarkdown(String(text), CHAT_PROSE)} format="html" sanitize={CHAT_PROSE} className="maipa-content" /></Callout>,
   'Maipa.ClientTable': ({ columns }) => <ClientTable userId={useContext(Principal)} columns={columns as ClientColumn[]} />,
   'Maipa.ClientFacts': () => <IntakeWorkspace />,
   'Maipa.ClientCatalog': SharedClientCatalog,

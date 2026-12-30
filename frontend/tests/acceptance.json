@@ -698,7 +698,7 @@
           "kind": "positive",
           "given": "A bounded authored composition from the shared server snapshot",
           "when": "Render the actual Fancy surface and dismiss it",
-          "then": "Render the stable user-scoped Fancy screen with escaped commentary and no fixed navigation; a null composition renders nothing",
+          "then": "Render the stable user-scoped Fancy screen with its commentary, the script in it removed, and no fixed navigation; a null composition renders nothing",
           "tests": [
             "agent-surface.test.mjs#Fancy renders the controlled authored composition without fixed navigation or executable text"
           ]
@@ -741,6 +741,16 @@
           "then": "No script, handler, javascript link, noscript or animation becomes active; the chat allowlist also admits no image or SVG; with the kit defaults the bold text and an ordinary link still render.",
           "tests": [
             "agent-surface.test.mjs#hostile markup in agent text never becomes active, with the chat allowlist or the kit defaults"
+          ]
+        },
+        {
+          "id": "A01-SHARED-SURFACE.picture-address",
+          "kind": "negative",
+          "given": "Agent text and an approval request carrying a picture address as Markdown, HTML, SVG, a style, media, a frame or a table background",
+          "when": "Render it as chat, as an approval card, and directly through the kit message without cleaning it first",
+          "then": "Nothing a browser would fetch by itself is rendered in any of them, so showing a message cannot send private text to another server.",
+          "tests": [
+            "agent-surface.test.mjs#a picture address in agent text or an approval is never loaded, even when it reaches the kit uncleaned"
           ]
         }
       ]
@@ -1013,7 +1023,7 @@
           "kind": "positive",
           "given": "A current owned component composition and the approved public Fancy kit",
           "when": "The agent composes and saves a fine-grained view",
-          "then": "The public Fancy heading/callout preserve escaped text and inert server-rendered commentary; actual browser formatting is checked separately.",
+          "then": "The public Fancy heading shows a script as escaped text and the callout shows cleaned, formatted commentary; actual browser formatting is checked separately.",
           "tests": [
             "component-palette.test.mjs#fine-grained Fancy heading and callout render inert commentary with stable handles"
           ]
