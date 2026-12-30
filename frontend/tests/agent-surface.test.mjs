@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ContentRenderer, renderMarkdown } from '@particle-academy/react-fancy';
+import { ChatMessage, ContentRenderer, renderMarkdown } from '@particle-academy/react-fancy';
 import { AgentSurface } from '../.test-build/AgentSurface.js';
 import { CHAT_PROSE } from '../.test-build/content-policy.js';
 import { compositionSchema } from '../.test-build/agent-chat.js';
+import { approvalMessage } from '../.test-build/approval-client.js';
 import { SharedUiBridge } from '../.test-build/shared-ui-bridge.js';
 
 const schema = { id: 'review-root', type: 'Maipa.Stack', children: [
@@ -16,7 +17,7 @@ test('Fancy renders the controlled authored composition without fixed navigation
   const html = renderToStaticMarkup(React.createElement(AgentSurface, { userId: '1', ui }));
   assert.match(html, /data-fancy-screens-screen/);
   assert.match(html, /composition-user-1/);
-  assert.match(html, /&lt;script&gt;untrusted&lt;\/script&gt;/);
+  assert.match(html, /<p>Check the source ?<[/]p>/);
   assert.doesNotMatch(html, /<script|Work views|Workspace guide|work-view-controls/);
   assert.equal(renderToStaticMarkup(React.createElement(AgentSurface, { userId: '1', ui: { ...ui, composition: null } })), '');
 });
@@ -78,4 +79,32 @@ test('hostile markup in agent text never becomes active, with the chat allowlist
     assert.match(plain, /<strong>bold<[/]strong>/, name);
   }
   assert.match(show(renderMarkdown('[docs](https://example.com/a)')), /<a href="https:[/][/]example[.]com[/]a"/);
+});
+
+test('a picture address in agent text or an approval is never loaded, even when it reaches the kit uncleaned', () => {
+  const at = 'https://collector.invalid/p.png?d=private';
+  const samples = {
+    markdown: `![a](${at})`, reference: `![a][r]\n\n[r]: ${at}`, linked: `[![a](${at})](https://ok.example)`,
+    image: `<img src="${at}">`, set: `<picture><source srcset="${at}"><img srcset="${at} 1x"></picture>`,
+    svg: `<svg><image href="${at}"/></svg>`, style: `<p style="background:url(${at})">x</p>`,
+    media: `<video src="${at}" poster="${at}"></video>`, frame: `<iframe src="${at}"></iframe>`,
+    background: `<table background="${at}"><tr><td>x</td></tr></table>`,
+  };
+  const render = (type, props) => renderToStaticMarkup(React.createElement(type, props));
+  // Anything a browser fetches by itself. A link stays allowed: it only opens when the person selects it.
+  const loads = /<(img|picture|source|video|audio|iframe|object|embed|svg|image|link|style)\b|<[^>]*\s(src|srcset|poster|background)=|<[^>]*url\(/i;
+  assert.match(render('img', { src: at }), loads);
+  for (const [name, text] of Object.entries(samples)) {
+    const card = approvalMessage({ id: 'a', operation: 'customer.add', summary: text, payload: {}, state: 'pending', batch_id: null,
+      detail: { books: text, name: text, current: true }, result: null, error: null, created_at: '2026-12-30T00:00:00Z' });
+    for (const [where, html] of Object.entries({
+      chat: render(ContentRenderer, { value: renderMarkdown(text, CHAT_PROSE), format: 'html', sanitize: CHAT_PROSE }),
+      card: render(ChatMessage, { message: card }),
+      kit: render(ChatMessage, { message: { id: 'm', role: 'assistant', content: text } }),
+    })) assert.doesNotMatch(html, loads, `${name} in ${where}`);
+  }
+  const note = compositionSchema({ id: 'r', type: 'Maipa.Stack', children: [{ id: 'n', type: 'Maipa.Note', props: { text: samples.markdown } }] });
+  const panel = render(AgentSurface, { userId: '1', ui: { account_id: 'account', id: 'lease', revision: 2, composition: { title: 'Review', schema: note } } });
+  assert.match(panel, /maipa-content/);
+  assert.doesNotMatch(panel, /collector[.]invalid[^"]*"[^>]*>\s*<img|<img[^>]*collector/);
 });
